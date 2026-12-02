@@ -6,7 +6,7 @@ public class BasicMembership extends Membership {
     }
 
     public BasicMembership(String name) {
-        this(name, 1);
+        super(name);
     }
 
     @Override

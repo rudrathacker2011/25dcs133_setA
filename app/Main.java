@@ -9,51 +9,47 @@ import club.model.PremiumMembership;
 
 public class Main {
     public static void main(String[] args) {
-        Membership[] memberships = {
-                new BasicMembership("Asha", 3),
-                new BasicMembership("Ravi", 1),
-                new PremiumMembership("Meera", 6),
-                new PremiumMembership("Karan", 12)
-        };
+        Membership[] memberships = new Membership[4];
+        memberships[0] = new BasicMembership("Asha", 3);
+        memberships[1] = new BasicMembership("Ravi");
+        memberships[2] = new PremiumMembership("Meera", 6);
+        memberships[3] = new PremiumMembership("Karan", 12);
 
-        for (int i = 0; i < memberships.length; i++) {
-            System.out.println("Created: " + memberships[i].receipt());
+        for (Membership m : memberships) {
+            System.out.println("Created: " + m.receipt());
         }
 
         try {
             new BasicMembership("Tina", 0);
-        } catch (InvalidDurationException exception) {
-            System.out.println("Rejected: " + exception.getMessage());
+        } catch (InvalidDurationException e) {
+            System.out.println("Rejected: " + e.getMessage());
         }
 
-        handleFreeze(memberships[2], 20);
-        handleFreeze(memberships[2], 15);
-        handleFreeze(memberships[3], 30);
-        handleFreeze(memberships[0], 10);
+        Membership[] freezeTargets = { memberships[2], memberships[2], memberships[3], memberships[0] };
+        int[] freezeDays = { 20, 15, 30, 10 };
 
-        System.out.println("Memberships created: " + Membership.getCreated());
+        for (int i = 0; i < freezeTargets.length; i++) {
+            Membership member = freezeTargets[i];
+            int days = freezeDays[i];
+
+            if (member instanceof Freezable) {
+                Freezable freezable = (Freezable) member;
+                try {
+                    freezable.freeze(days);
+                    System.out.println(member.getName() + ": frozen " + days + " day(s)");
+                } catch (FreezeLimitException e) {
+                    System.out.println(member.getName() + ": " + e.getMessage());
+                }
+            } else {
+                System.out.println(member.getName() + ": freezing not available for " + member.type());
+            }
+        }
 
         double totalFees = 0;
-        for (int i = 0; i < memberships.length; i++) {
-            totalFees += memberships[i].totalFee();
+        for (Membership m : memberships) {
+            totalFees += m.totalFee();
         }
-        System.out.printf("Total fees: Rs. %.2f%n", totalFees);
-    }
-
-    private static void handleFreeze(Membership membership, int days) {
-        if (!(membership instanceof Freezable)) {
-            System.out.println(
-                    membership.getName() + ": freezing not available for " + membership.type());
-            return;
-        }
-
-        Freezable freezable = (Freezable) membership;
-        try {
-            freezable.freeze(days);
-            System.out.println(
-                    membership.getName() + ": frozen " + days + " day(s)");
-        } catch (FreezeLimitException exception) {
-            System.out.println(membership.getName() + ": " + exception.getMessage());
-        }
+        System.out.println("Memberships created: " + Membership.getCreated());
+        System.out.println("Total fees: Rs. " + String.format("%.2f", totalFees));
     }
 }
